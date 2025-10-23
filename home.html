@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصالح سمادون - منصة القرية الذكية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --primary-dark: #1F6B45;
+            --primary-light: #4CAF7D;
+            --secondary: #FF6B35;
+            --accent: #00A8CC;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --success: #28a745;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-dark: rgba(0, 0, 0, 0.2);
+            --header-height: 100px;
+            --header-shrink-height: 70px;
+        }
+
+        .dark-mode {
+            --primary: #36D98E;
+            --primary-dark: #2BB573;
+            --primary-light: #4CE5A5;
+            --secondary: #FF8C42;
+            --accent: #00C7FF;
+            --dark: #F8F9FA;
+            --light: #0F0F1E;
+            --gray: #94A3B8;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-dark: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'El Messiri', sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, var(--primary-light) 100%);
+            color: var(--dark);
+            line-height: 1.7;
+            transition: var(--transition);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-top: var(--header-height);
+        }
+
+        .dark-mode body {
+            background: linear-gradient(135deg, var(--light) 0%, #162447 100%);
+        }
+
+        /* تصميم الهيدر المحسن */
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 2rem 0 2rem;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            height: var(--header-height);
+            /* تحسين الأداء */
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        header.shrink {
+            height: var(--header-shrink-height);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            flex: 1;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        header.shrink .logo-container {
+            gap: 0.8rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.8rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            /* إزالة التحريك */
+            animation: none;
+        }
+
+        header.shrink .logo {
+            width: 45px;
+            height: 45px;
+            font-size: 1.4rem;
+        }
+
+        .site-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        header.shrink .site-title {
+            font-size: 1.6rem;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-indicator {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-dot.active {
+            background: var(--primary);
+            transform: scale(1.3);
+        }
+
+        .nav-dot::after {
+            content: attr(data-section);
+            position: absolute;
+            top: -30px;
+            right: 50%;
+            transform: translateX(50%);
+            background: var(--dark);
+            color: var(--light);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .nav-dot:hover::after {
+            opacity: 1;
+            top: -35px;
+        }
+
+        .theme-toggle {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass);
+            color: var(--dark);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            transition: var(--transition);
+        }
+
+        header.shrink .theme-toggle {
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            color: white;
+            transform: rotate(180deg);
+        }
+
+        /* شريط التقدم - مبسط */
+        .progress-section {
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            position: relative;
+            margin-top: auto;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 100%;
+            background: var(--glass);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.2s ease;
+            position: relative;
+        }
+
+        /* قسم الهيرو - محسن للأداء */
+        .hero {
+            min-height: calc(100vh - var(--header-height));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hero-title {
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.8rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 2rem;
+            line-height: 1.3;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid var(--primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* الأقسام العامة */
+        section {
+            padding: 4rem 2rem;
+            position: relative;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            display: inline-block;
+            position: relative;
+        }
+
+        .section-title h2::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        /* قسم نبذة عن التطبيق - محسّن */
+        .about {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            margin: 1.5rem;
+            border: 1px solid var(--glass);
+            min-height: 50vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 2.5rem;
+        }
+
+        .about-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: var(--dark);
+            line-height: 1.8;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid var(--glass);
+            box-shadow: var(--shadow);
+        }
+
+        /* قسم الخدمات المميز - بدون انيميشن */
+        .services {
+            background: transparent;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border: 1px solid var(--glass);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .service-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .service-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            position: relative;
+            z-index: 2;
+        }
+
+        .service-card p {
+            color: var(--gray);
+            font-size: 1rem;
+            position: relative;
+            z-index: 2;
+            line-height: 1.6;
+        }
+
+        .more-services {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        /* قسم التطبيقات الأخرى - محسّن ومصغر */
+        .other-apps {
+            background: transparent;
+            min-height: 40vh;
+            padding: 2rem 1rem;
+        }
+
+        .apps-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 1px solid var(--glass);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-size: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .app-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .app-card p {
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            font-size: 1rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        /* الفوتر المميز */
+        .premium-footer {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            color: var(--dark);
+            padding: 2rem 1rem 1rem;
+            text-align: center;
+            border-top: 1px solid var(--glass);
+        }
+
+        .footer-social {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: var(--dark);
+            transition: var(--transition);
+            text-decoration: none;
+            border: 1px solid var(--glass);
+        }
+
+        .social-icon:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .copyright {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 1.5rem;
+        }
+
+        /* التجاوب مع الشاشات المختلفة */
+        @media (max-width: 768px) {
+            header {
+                padding: 0.8rem 1rem 0 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                padding: 0.9rem 2rem;
+                font-size: 1rem;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .service-card, .about-content, .app-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .about-content p {
+                padding: 1.2rem;
+                font-size: 1rem;
+            }
+
+            .nav-indicator {
+                display: none;
+            }
+
+            .progress-section {
+                height: 3px;
+            }
+
+            .app-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            .other-apps {
+                min-height: 35vh;
+                padding: 1.5rem 0.5rem;
+            }
+
+            section {
+                padding: 3rem 1rem;
+                min-height: 70vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 0.6rem 0.8rem 0 0.8rem;
+            }
+            
+            .site-title {
+                font-size: 1.3rem;
+            }
+            
+            .logo {
+                width: 45px;
+                height: 45px;
+            }
+            
+            header.shrink .logo {
+                width: 35px;
+                height: 35px;
+            }
+            
+            header.shrink .site-title {
+                font-size: 1.2rem;
+            }
+            
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+            
+            header.shrink .theme-toggle {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            
+            .hero {
+                padding: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-title {
+                font-size: 1.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.3rem;
+            }
+            
+            section {
+                padding: 2rem 0.5rem;
+                min-height: 60vh;
+            }
+            
+            .about, .other-apps {
+                margin: 0.5rem;
+            }
+
+            .progress-section {
+                height: 2px;
+            }
+
+            .app-card {
+                padding: 1.5rem 1rem;
+            }
+
+            .app-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .other-apps {
+                min-height: 30vh;
+                padding: 1rem 0.5rem;
+            }
+
+            .footer-social {
+                gap: 0.8rem;
+            }
+
+            .social-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الهيدر الذكي -->
+    <header id="mainHeader">
+        <div class="header-top">
+            <div class="logo-container">
+                <div class="logo">
+                    <!-- صورة الشعار شعار1.jpg -->
+                </div>
+                <h1 class="site-title">مصالح سمادون</h1>
+            </div>
+            
+            <div class="nav-container">
+                <!-- مؤشر التمرير -->
+                <div class="nav-indicator">
+                    <div class="nav-dot active" data-section="الرئيسية" onclick="scrollToSection('hero')"></div>
+                    <div class="nav-dot" data-section="عن التطبيق" onclick="scrollToSection('about')"></div>
+                    <div class="nav-dot" data-section="الخدمات" onclick="scrollToSection('services')"></div>
+                    <div class="nav-dot" data-section="التطبيقات" onclick="scrollToSection('other-apps')"></div>
+                </div>
+                
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التقدم - ثابت على جميع الأجهزة -->
+        <div class="progress-section">
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- قسم الترحيب -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1>
+                <span class="hero-title">مرحباً بك في مصالح سمادون</span>
+                <span class="hero-subtitle">منصة القرية الذكية</span>
+            </h1>
+            <p>حلول ذكية لخدمات القرية في مكان واحد</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="scrollToSection('services')">
+                    <i class="fas fa-star"></i> استكشف الخدمات
+                </button>
+                <button class="btn btn-secondary" onclick="scrollToSection('about')">
+                    <i class="fas fa-compass"></i> اكتشف التطبيق
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم نبذة عن التطبيق -->
+    <section id="about" class="about">
+        <div class="section-title">
+            <h2>منصة القرية الذكية</h2>
+        </div>
+        <div class="about-content">
+            <p>تطبيق مصالح سمادون هو تطبيق يمكنك ان تنجز من خلاله اعمالك زي البيع و الشراء و تلاقي فرص عمل و حل لمشاكلك و غيرها</p>
+            <button class="btn btn-primary" onclick="scrollToSection('services')">
+                <i class="fas fa-rocket"></i> اكتشف الخدمات
+            </button>
+        </div>
+    </section>
+
+    <!-- قسم الخدمات -->
+    <section id="services" class="services">
+        <div class="section-title">
+            <h2>خدماتنا الذكية</h2>
+        </div>
+        <div class="services-grid">
+            <div class="service-card" onclick="window.open('البيع-والشراء.html', '_blank')">
+                <div class="service-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+                <h3>سوق القرية</h3>
+                <p>منصة تجارية ذكية تربط البائعين والمشترين في القرية</p>
+            </div>
+            <div class="service-card" onclick="window.open('حل-المشكلات.html', '_blank')">
+                <div class="service-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <h3>دعم مجتمعي</h3>
+                <p>شبكة دعم متكاملة لحل المشكلات المجتمعية</p>
+            </div>
+            <div class="service-card" onclick="window.open('الورق-المطلوب.html', '_blank')">
+                <div class="service-icon">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h3>الخدمات الإلكترونية</h3>
+                <p>منصة موحدة لجميع المعاملات الرسمية والمستندات</p>
+            </div>
+            <div class="service-card" onclick="window.open('فرص العمل.html', '_blank')">
+                <div class="service-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h3>وظائف القرية</h3>
+                <p>نظام توظيف ذكي يطابق المهارات مع فرص العمل</p>
+            </div>
+        </div>
+        <div class="more-services">
+            <button class="btn btn-secondary" onclick="window.open('المطورين.html', '_blank')">
+                <i class="fas fa-plus-circle"></i> اكتشف المزيد
+            </button>
+        </div>
+    </section>
+
+    <!-- قسم التطبيقات الأخرى - مصغر ومحسن -->
+    <section id="other-apps" class="other-apps">
+        <div class="section-title">
+            <h2>تطبيقاتنا</h2>
+        </div>
+        <div class="apps-container">
+            <div class="app-card">
+                <div class="app-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>سمادون بلدنا</h3>
+                <p>تطبيق خدمي شامل لأهالي قرية سمادون</p>
+                <!-- زر التحميل مع رابط مباشر -->
+                <a href="https://apk.e-droid.net/apk/app3627790-m5y7z1.apk?v=4" class="btn btn-primary" download="سمادون_بلدنا.apk">
+                    <i class="fas fa-download"></i> حمل التطبيق الآن
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- الفوتر -->
+    <footer class="premium-footer">
+        <div class="footer-social">
+            <a href="https://facebook.com" class="social-icon" target="_blank" title="فيسبوك">
+                <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="https://instagram.com" class="social-icon" target="_blank" title="إنستجرام">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://wa.me" class="social-icon" target="_blank" title="واتساب">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="https://tiktok.com" class="social-icon" target="_blank" title="تيك توك">
+                <i class="fab fa-tiktok"></i>
+            </a>
+            <a href="https://youtube.com" class="social-icon" target="_blank" title="يوتيوب">
+                <i class="fab fa-youtube"></i>
+            </a>
+        </div>
+        <div class="copyright">
+            <p>© 2024 مصالح سمادون - منصة القرية الذكية. جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <script>
+        // تحسين الأداء - تقليل عدد المستمعين للأحداث
+        let ticking = false;
+        
+        // تبديل الوضع الفاتح والغامق
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        // التحقق من تفضيلات النظام
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark-mode');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            const isDarkMode = document.body.classList.toggle('dark-mode');
+            
+            if (isDarkMode) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        });
+
+        // التحكم في الهيدر المتغير
+        const header = document.getElementById('mainHeader');
+        const progressBar = document.getElementById('progressBar');
+
+        function updateProgressBar() {
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight - windowHeight;
+            const scrollPosition = window.scrollY;
+            const progress = (scrollPosition / documentHeight) * 100;
+            progressBar.style.width = Math.min(progress, 100) + '%';
+        }
+
+        function updateOnScroll() {
+            if (!ticking) {
+                requestAnimationFrame(() => {
+                    if (window.scrollY > 50) {
+                        header.classList.add('shrink');
+                    } else {
+                        header.classList.remove('shrink');
+                    }
+                    
+                    // تحديث مؤشر التمرير
+                    updateNavIndicator();
+                    // تحديث شريط التقدم
+                    updateProgressBar();
+                    
+                    ticking = false;
+                });
+                
+                ticking = true;
+            }
+        }
+
+        window.addEventListener('scroll', updateOnScroll, { passive: true });
+
+        // تحديث مؤشر التمرير
+        function updateNavIndicator() {
+            const sections = ['hero', 'about', 'services', 'other-apps'];
+            const navDots = document.querySelectorAll('.nav-dot');
+            const scrollPosition = window.scrollY + 100;
+
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const sectionTop = section.offsetTop;
+                    const sectionBottom = sectionTop + section.offsetHeight;
+
+                    if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+                        navDots.forEach(dot => dot.classList.remove('active'));
+                        navDots[index].classList.add('active');
+                    }
+                }
+            });
+        }
+
+        // التمرير السلس للأقسام
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // تحديث شريط التقدم عند التحميل
+        updateProgressBar();
+
+        // إصلاح خاص للهواتف - التأكد من ظهور الشريط
+        window.addEventListener('resize', updateProgressBar);
+        window.addEventListener('load', updateProgressBar);
+    </script>
+</body>
+</html>

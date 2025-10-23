@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصالح سمادون - منصة القرية الذكية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --primary-dark: #1F6B45;
+            --primary-light: #4CAF7D;
+            --secondary: #FF6B35;
+            --accent: #00A8CC;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --success: #28a745;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-dark: rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'El Messiri', sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, var(--primary-light) 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--light) 0%, var(--primary-light) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: all 1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .splash-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .splash-content {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 4rem 3rem;
+            text-align: center;
+            border: 1px solid var(--glass);
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo-container {
+            margin-bottom: 2rem;
+        }
+
+        .main-logo {
+            width: 120px;
+            height: 120px;
+            background: conic-gradient(from 45deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-logo::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            animation: rotate 4s linear infinite;
+        }
+
+        .main-logo img {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-text {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-subtitle {
+            font-size: 1.3rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .loading-container {
+            margin-top: 2rem;
+        }
+
+        .loading-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--glass);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+
+        .loading-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        .welcome-text {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-top: 1rem;
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: floatParticle 6s infinite ease-in-out;
+        }
+
+        .particle:nth-child(2n) {
+            background: var(--accent);
+            animation-delay: -2s;
+        }
+
+        .particle:nth-child(3n) {
+            background: var(--secondary);
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes floatParticle {
+            0%, 100% { 
+                transform: translateY(0px) translateX(0px);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            50% { 
+                transform: translateY(-80px) translateX(40px);
+                opacity: 0.7;
+            }
+            90% { opacity: 0; }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* التجاوب مع الشاشات المختلفة */
+        @media (max-width: 768px) {
+            .splash-content {
+                padding: 3rem 2rem;
+                margin: 1rem;
+            }
+            
+            .logo-text {
+                font-size: 2.2rem;
+            }
+            
+            .logo-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .main-logo {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .splash-content {
+                padding: 2.5rem 1.5rem;
+            }
+            
+            .logo-text {
+                font-size: 1.8rem;
+            }
+            
+            .logo-subtitle {
+                font-size: 1rem;
+            }
+            
+            .main-logo {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .welcome-text {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحة الافتتاحية -->
+    <div class="splash-screen" id="splashScreen">
+        <!-- الجسيمات المتحركة -->
+        <div class="particles" id="particlesContainer"></div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="splash-content">
+            <div class="logo-container">
+                <div class="main-logo">
+                    <!-- سيتم استبدالها بصورة الشعار -->
+                    <div style="width: 80%; height: 80%; background: var(--light); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.8rem; font-weight: bold; position: relative; z-index: 2;">
+                        س
+                    </div>
+                </div>
+                <h1 class="logo-text">مصالح سمادون</h1>
+                <p class="logo-subtitle">منصة القرية الذكية</p>
+            </div>
+
+            <!-- شريط التحميل -->
+            <div class="loading-container">
+                <div class="loading-bar">
+                    <div class="loading-progress" id="loadingProgress"></div>
+                </div>
+                <p class="welcome-text">جاري تحميل المنصة...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // استخدام sessionStorage بدلاً من localStorage
+        // sessionStorage ينتهي عند إغلاق المتصفح/التبويب
+
+        // التحقق إذا كانت الصفحة الافتتاحية قد ظهرت في هذه الجلسة
+        function hasSeenSplashInSession() {
+            return sessionStorage.getItem('splashSeenInSession') === 'true';
+        }
+
+        // تعيين أن الصفحة الافتتاحية قد ظهرت في هذه الجلسة
+        function setSplashSeenInSession() {
+            sessionStorage.setItem('splashSeenInSession', 'true');
+        }
+
+        // إنشاء الجسيمات المتحركة
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // مواقع عشوائية
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const delay = Math.random() * 6;
+                
+                particle.style.left = left + '%';
+                particle.style.top = top + '%';
+                particle.style.animationDelay = -delay + 's';
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // بدء شريط التحميل
+        function startLoading() {
+            const progressBar = document.getElementById('loadingProgress');
+            progressBar.style.width = '100%';
+        }
+
+        // الانتقال إلى الصفحة الرئيسية
+        function redirectToHome() {
+            // استخدام replace لمنع العودة إلى صفحة الافتتاحية
+            window.location.replace('home.html');
+        }
+
+        // إخفاء صفحة الافتتاحية والانتقال
+        function hideSplashAndRedirect() {
+            const splashScreen = document.getElementById('splashScreen');
+            splashScreen.classList.add('fade-out');
+            
+            setTimeout(() => {
+                setSplashSeenInSession(); // تعيين أن الصفحة قد ظهرت في هذه الجلسة
+                redirectToHome(); // الانتقال إلى الصفحة الرئيسية
+            }, 1000);
+        }
+
+        // بدء التشغيل
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق إذا كانت الصفحة الافتتاحية قد ظهرت في هذه الجلسة
+            if (hasSeenSplashInSession()) {
+                // إذا ظهرت من قبل في هذه الجلسة، انتقل مباشرة إلى الصفحة الرئيسية
+                redirectToHome();
+                return;
+            }
+
+            // إنشاء الجسيمات
+            createParticles();
+            
+            // بدء شريط التحميل
+            setTimeout(startLoading, 100);
+            
+            // إخفاء صفحة الافتتاحية بعد 3 ثواني والانتقال
+            setTimeout(hideSplashAndRedirect, 3000);
+        });
+
+        // إمكانية تخطي صفحة الافتتاحية بالنقر (للمستخدمين الصبورين)
+        document.getElementById('splashScreen').addEventListener('click', function() {
+            if (!hasSeenSplashInSession()) {
+                startLoading();
+                setTimeout(hideSplashAndRedirect, 500);
+            }
+        });
+    </script>
+</body>
+</html>
